@@ -1,3 +1,5 @@
+import { resolvePublicAsset } from '../utils/assetUrl';
+
 export type SoapId = 'lavender-swirl' | 'citrus-peel' | 'charcoal-mist';
 
 export type SoapVariantId = 'wrapped' | 'naked';
@@ -87,7 +89,7 @@ export const CERAMIC_DISHES: CeramicDishProduct[] = [
     description:
       'A softly textured round stoneware dish with delicate radial detailing and natural speckles.',
     price: 12,
-    image: '/assets/aistudio/download_9f04daaa.png',
+    image: resolvePublicAsset('assets/aistudio/download_9f04daaa.png'),
   },
   {
     id: 'pebble',
@@ -96,7 +98,7 @@ export const CERAMIC_DISHES: CeramicDishProduct[] = [
     description:
       'An organic ivory dish with an asymmetric silhouette and subtle natural stone texture.',
     price: 12,
-    image: '/assets/aistudio/ivory-tray_f47b0cd4.png',
+    image: resolvePublicAsset('assets/aistudio/ivory-tray_f47b0cd4.png'),
   },
   {
     id: 'dune',
@@ -105,7 +107,7 @@ export const CERAMIC_DISHES: CeramicDishProduct[] = [
     description:
       'A softly rectangular stoneware dish with rounded corners and warm, earthy marbling.',
     price: 12,
-    image: '/assets/aistudio/23_6ec8a27b.png',
+    image: resolvePublicAsset('assets/aistudio/23_6ec8a27b.png'),
   },
 ];
 
@@ -149,10 +151,10 @@ export const SOAP_PRODUCTS: SoapProduct[] = [
       sectionAccentHex: '#DCD5E5',
       sectionTextHex: '#292925',
     },
-    frontImage: '/assets/aistudio/Lavender-Swirl-Front_b7e06c26.png',
-    unwrappedImage: '/assets/aistudio/Lavender-Swirl_9875ffdb.png',
-    detailImage: '/assets/aistudio/Lavender-Swirl-Detail_20d13821.png',
-    studioImage: '/assets/aistudio/Lavender-Swirl_9875ffdb.png',
+    frontImage: resolvePublicAsset('assets/aistudio/Lavender-Swirl-Front_b7e06c26.png'),
+    unwrappedImage: resolvePublicAsset('assets/aistudio/Lavender-Swirl_9875ffdb.png'),
+    detailImage: resolvePublicAsset('assets/aistudio/Lavender-Swirl-Detail_20d13821.png'),
+    studioImage: resolvePublicAsset('assets/aistudio/Lavender-Swirl_9875ffdb.png'),
     hotspotNotes: {
       body: {
         title: 'Lilac Kaolin & Shea Swirl',
@@ -210,10 +212,10 @@ export const SOAP_PRODUCTS: SoapProduct[] = [
       sectionAccentHex: '#EACDB4',
       sectionTextHex: '#292925',
     },
-    frontImage: '/assets/aistudio/Citrus-Peel-Front_45720c37.png',
-    unwrappedImage: '/assets/aistudio/Citrus-Peel_b764acc7.png',
-    detailImage: '/assets/aistudio/image_9eef64a6.png',
-    studioImage: '/assets/aistudio/Citrus-Peel_b764acc7.png',
+    frontImage: resolvePublicAsset('assets/aistudio/Citrus-Peel-Front_45720c37.png'),
+    unwrappedImage: resolvePublicAsset('assets/aistudio/Citrus-Peel_b764acc7.png'),
+    detailImage: resolvePublicAsset('assets/aistudio/image_9eef64a6.png'),
+    studioImage: resolvePublicAsset('assets/aistudio/Citrus-Peel_b764acc7.png'),
     hotspotNotes: {
       body: {
         title: 'Tangerine & Pistachio Dual Pour',
@@ -271,10 +273,10 @@ export const SOAP_PRODUCTS: SoapProduct[] = [
       sectionAccentHex: '#CDD0CC',
       sectionTextHex: '#292925',
     },
-    frontImage: '/assets/aistudio/Charcoal-Mist-Front_75152907.png',
-    unwrappedImage: '/assets/aistudio/Charcoal-Mist_f1a90f4e.png',
-    detailImage: '/assets/aistudio/Charcoal-Mist-Detail_a8a2718e.png',
-    studioImage: '/assets/aistudio/Charcoal-Mist_f1a90f4e.png',
+    frontImage: resolvePublicAsset('assets/aistudio/Charcoal-Mist-Front_75152907.png'),
+    unwrappedImage: resolvePublicAsset('assets/aistudio/Charcoal-Mist_f1a90f4e.png'),
+    detailImage: resolvePublicAsset('assets/aistudio/Charcoal-Mist-Detail_a8a2718e.png'),
+    studioImage: resolvePublicAsset('assets/aistudio/Charcoal-Mist_f1a90f4e.png'),
     hotspotNotes: {
       body: {
         title: 'Binchotan & Mist Swirl',

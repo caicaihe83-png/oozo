@@ -59,7 +59,17 @@ export default function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (item): item is CartItem =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof item.key === 'string' &&
+          typeof item.quantity === 'number' &&
+          typeof item.unitPrice === 'number',
+      );
     } catch {
       return [];
     }

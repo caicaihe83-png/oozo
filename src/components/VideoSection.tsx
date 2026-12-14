@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Maximize2, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { SOAP_PRODUCTS } from '../data/products';
+import { resolvePublicAsset } from '../utils/assetUrl';
 import { soundEngine } from '../utils/sound';
 
 interface VideoSectionProps {
@@ -16,7 +17,8 @@ export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => 
   const [isMuted, setIsMuted] = useState(false);
   const [showCaptions, setShowCaptions] = useState(true);
 
-  const hasVideo = Boolean(videoSrc);
+  const resolvedVideoSrc = videoSrc ? resolvePublicAsset(videoSrc) : '';
+  const hasVideo = Boolean(resolvedVideoSrc);
 
   const togglePlay = () => {
     soundEngine.playSoftClick();
@@ -78,7 +80,7 @@ export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => 
           {hasVideo ? (
             <video
               ref={videoRef}
-              src={videoSrc}
+              src={resolvedVideoSrc}
               poster={SOAP_PRODUCTS[0].frontImage}
               playsInline
               muted={isMuted}

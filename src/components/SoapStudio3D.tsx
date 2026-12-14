@@ -116,6 +116,7 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
   const [bandSlide, setBandSlide] = useState(selectedVariant === 'naked' ? 1 : 0);
   const [quantity, setQuantity] = useState(1);
   const [sceneReady, setSceneReady] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const targetBandRef = useRef(selectedVariant === 'naked' ? 1 : 0);
@@ -170,11 +171,18 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
     camera.position.copy(DEFAULT_CAMERA_POS);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglFailed(true);
+      return;
+    }
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.02;
@@ -534,11 +542,27 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
             </div>
 
             {/* Dedicated WebGL Mount Container (isolated from HUD overlays) */}
-            <div
-              ref={canvasHostRef}
-              className="relative flex-1 w-full min-h-[360px] sm:min-h-[430px] cursor-grab active:cursor-grabbing"
-              aria-label={`Interactive 3D view of ${currentProduct.name} soap bar`}
-            />
+            {webglFailed ? (
+              <div className="relative flex-1 w-full min-h-[360px] sm:min-h-[430px] flex items-center justify-center p-8">
+                <img
+                  src={
+                    bandSlide > 0.5
+                      ? extractedAssets?.[currentProduct.id]?.unwrappedBodyCutout ||
+                        currentProduct.unwrappedImage
+                      : extractedAssets?.[currentProduct.id]?.trimmedFrontCutout ||
+                        currentProduct.frontImage
+                  }
+                  alt={`${currentProduct.name} handmade soap bar`}
+                  className="max-h-[340px] sm:max-h-[390px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(41,41,37,0.18)]"
+                />
+              </div>
+            ) : (
+              <div
+                ref={canvasHostRef}
+                className="relative flex-1 w-full min-h-[360px] sm:min-h-[430px] cursor-grab active:cursor-grabbing"
+                aria-label={`Interactive 3D view of ${currentProduct.name} soap bar`}
+              />
+            )}
 
             {/* Clean Unified Bottom Dock: Packaging Slider + Unwrap Toggle + Reset View (No backdrop-blur over WebGL) */}
             <div className="relative z-10 mx-4 mb-4 sm:mx-6 sm:mb-5 px-4 sm:px-5 py-3.5 rounded-2xl bg-[#F7F5F0]/95 border border-[#292925]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-sm">
