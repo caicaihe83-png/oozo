@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Bodoni Moda", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Bodoni Moda", Georgia, serif;
+  --font-logo: "Bodoni Moda", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #f7f5f0;
+    color: #292925;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile understated apothecary slider */
+input[type="range"].oozo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].oozo-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(41, 41, 37, 0.16);
+}
+
+input[type="range"].oozo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #484f3d;
+  border: 2px solid #f7f5f0;
+  box-shadow: 0 2px 6px rgba(41, 41, 37, 0.22);
+  margin-top: -6.5px;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+input[type="range"].oozo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].oozo-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(41, 41, 37, 0.16);
+}
+
+input[type="range"].oozo-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #484f3d;
+  border: 2px solid #f7f5f0;
+  box-shadow: 0 2px 6px rgba(41, 41, 37, 0.22);
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.oozo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.oozo-marquee-track:hover {
+  animation-play-state: paused;
+}

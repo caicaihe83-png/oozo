@@ -1,0 +1,6 @@
+{
+  "name": "oozo — British Handmade Botanical Soap",
+  "description": "Contemporary British cold-process handmade soap studio featuring interactive 3D exploration, drag-and-drop bath tray builder, and artisan e-commerce.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
