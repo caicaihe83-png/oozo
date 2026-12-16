@@ -1,3 +1,4 @@
+// oozo handmade botanical soap storefront
 import React, { useEffect, useRef, useState } from 'react';
 import { BathTraySection } from './components/BathTraySection';
 import { BubbleCanvas, BubbleCanvasHandle } from './components/BubbleCanvas';
@@ -531,7 +532,7 @@ export default function App() {
         />
 
         {/* 5. Promotional Studio Video ("Things get bubbly.") */}
-        <VideoSection />
+        <VideoSection videoSrc="assets/aistudio/oozo-campaign_b925784b.mp4" />
 
         {/* 6. Our Craft ("Small batches. Big bubbles.") & Charcoal Footer */}
         <CraftAndFooter

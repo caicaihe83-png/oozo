@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Maximize2, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { SOAP_PRODUCTS } from '../data/products';
@@ -6,37 +6,87 @@ import { resolvePublicAsset } from '../utils/assetUrl';
 import { soundEngine } from '../utils/sound';
 
 interface VideoSectionProps {
-  /** Drop an MP4 path here later (e.g. "/assets/oozo-studio-film.mp4") to activate full video playback */
+  /** Path under public/ or external URL for the studio campaign MP4 */
   videoSrc?: string;
 }
 
-export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => {
+const CAMPAIGN_CAPTIONS_VTT = `WEBVTT
+
+00:00.800 --> 00:02.000
+oozo.
+
+00:02.100 --> 00:04.200
+A swirl of lavender.
+
+00:04.500 --> 00:06.500
+A flash of citrus.
+
+00:06.800 --> 00:08.800
+A little charcoal mist.
+
+00:09.000 --> 00:11.200
+Poured by hand in Gloucestershire.
+
+00:11.300 --> 00:14.000
+Each bar has a pattern all its own.
+
+00:14.200 --> 00:17.200
+Just add water and let the bubbles take over.
+
+00:17.500 --> 00:21.500
+oozo. Handmade soap.
+`;
+
+export const VideoSection: React.FC<VideoSectionProps> = ({
+  videoSrc = 'assets/aistudio/oozo-campaign_b925784b.mp4',
+}) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [showCaptions, setShowCaptions] = useState(true);
+  const [showCaptions, setShowCaptions] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
 
   const resolvedVideoSrc = videoSrc ? resolvePublicAsset(videoSrc) : '';
   const hasVideo = Boolean(resolvedVideoSrc);
+
+  const captionsUrl = useMemo(() => {
+    if (typeof URL === 'undefined' || typeof Blob === 'undefined') return '';
+    const blob = new Blob([CAMPAIGN_CAPTIONS_VTT], { type: 'text/vtt' });
+    return URL.createObjectURL(blob);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (captionsUrl) {
+        URL.revokeObjectURL(captionsUrl);
+      }
+    };
+  }, [captionsUrl]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !video.textTracks || video.textTracks.length === 0) return;
+    video.textTracks[0].mode = showCaptions ? 'showing' : 'hidden';
+  }, [showCaptions, resolvedVideoSrc]);
 
   const togglePlay = () => {
     soundEngine.playSoftClick();
     if (!hasVideo || !videoRef.current) return;
     if (videoRef.current.paused) {
+      setHasStarted(true);
       videoRef.current.play().catch(() => {});
-      setIsPlaying(true);
     } else {
       videoRef.current.pause();
-      setIsPlaying(false);
     }
   };
 
   const handleReplay = () => {
+    soundEngine.playSoftClick();
     if (!videoRef.current) return;
+    setHasStarted(true);
     videoRef.current.currentTime = 0;
     videoRef.current.play().catch(() => {});
-    setIsPlaying(true);
   };
 
   const handleFullscreen = () => {
@@ -80,15 +130,26 @@ export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => 
           {hasVideo ? (
             <video
               ref={videoRef}
-              src={resolvedVideoSrc}
-              poster={SOAP_PRODUCTS[0].frontImage}
+              src={`${resolvedVideoSrc}#t=0.001`}
+              preload="metadata"
               playsInline
               muted={isMuted}
+              onClick={togglePlay}
+              onPlay={() => {
+                setIsPlaying(true);
+                setHasStarted(true);
+              }}
+              onPause={() => setIsPlaying(false)}
               onEnded={() => setIsPlaying(false)}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover cursor-pointer"
             >
-              {showCaptions && (
-                <track kind="captions" label="English" default srcLang="en" />
+              {captionsUrl && (
+                <track
+                  kind="captions"
+                  src={captionsUrl}
+                  label="English"
+                  srcLang="en"
+                />
               )}
             </video>
           ) : (
@@ -115,35 +176,47 @@ export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => 
             </div>
           )}
 
-          {/* Center Minimal Play / Coming Soon Trigger */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <motion.button
-              type="button"
-              onClick={togglePlay}
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#F7F5F0]/95 text-[#292925] border border-[#292925]/25 shadow-lg flex items-center justify-center transition-colors hover:bg-[#292925] hover:text-[#F7F5F0]"
-              aria-label={
-                hasVideo ? (isPlaying ? 'Pause studio film' : 'Play studio film') : 'Film coming soon'
-              }
+          {/* Center Play Overlay (shown when paused / before playback starts) */}
+          {(!hasVideo || !isPlaying) && (
+            <div
+              className={`absolute inset-0 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300 ${
+                hasVideo ? 'bg-[#292925]/12 cursor-pointer' : ''
+              }`}
+              onClick={hasVideo ? togglePlay : undefined}
             >
-              {hasVideo && isPlaying ? (
-                <Pause className="w-6 h-6" />
-              ) : (
-                <Play className="w-6 h-6 ml-0.5" />
-              )}
-            </motion.button>
+              <motion.button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePlay();
+                }}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#F7F5F0]/95 text-[#292925] border border-[#292925]/25 shadow-lg flex items-center justify-center transition-colors hover:bg-[#292925] hover:text-[#F7F5F0]"
+                aria-label={
+                  hasVideo ? (isPlaying ? 'Pause studio film' : 'Play studio film') : 'Film coming soon'
+                }
+              >
+                {hasVideo && isPlaying ? (
+                  <Pause className="w-6 h-6" />
+                ) : (
+                  <Play className="w-6 h-6 ml-0.5" />
+                )}
+              </motion.button>
 
-            <div className="mt-4 px-5 py-1.5 rounded-full bg-[#F7F5F0]/95 text-[#292925] border border-[#292925]/15 shadow-xs">
-              <span className="font-[family-name:var(--font-serif)] text-sm sm:text-base font-medium">
-                {hasVideo ? 'oozo Studio Reel' : 'Film coming soon.'}
-              </span>
+              {!hasStarted && (
+                <div className="mt-4 px-5 py-1.5 rounded-full bg-[#F7F5F0]/95 text-[#292925] border border-[#292925]/15 shadow-xs">
+                  <span className="font-[family-name:var(--font-serif)] text-sm sm:text-base font-medium">
+                    {hasVideo ? 'Watch oozo Studio Reel' : 'Film coming soon.'}
+                  </span>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           {/* Video Control Bar (active when MP4 source is supplied) */}
           {hasVideo && (
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#292925]/90 text-[#F7F5F0]">
+            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#292925]/90 text-[#F7F5F0]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -175,9 +248,11 @@ export const VideoSection: React.FC<VideoSectionProps> = ({ videoSrc = '' }) => 
                 <button
                   type="button"
                   onClick={() => setShowCaptions((c) => !c)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                     showCaptions ? 'bg-[#F7F5F0] text-[#292925]' : 'bg-white/15 text-[#F7F5F0]'
                   }`}
+                  aria-pressed={showCaptions}
+                  aria-label="Toggle captions"
                 >
                   CC
                 </button>

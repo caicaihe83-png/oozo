@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUp, X } from 'lucide-react';
-import { SOAP_PRODUCTS } from '../data/products';
 import { ExtractedAssetMap } from '../utils/soapImageExtractor';
+import { resolvePublicAsset } from '../utils/assetUrl';
 import { OozoWordmark } from './OozoWordmark';
 import { soundEngine } from '../utils/sound';
 
@@ -44,7 +44,6 @@ const INFO_DOCS: Record<
 };
 
 export const CraftAndFooter: React.FC<CraftAndFooterProps> = ({
-  extractedAssets,
   onOpenBag,
 }) => {
   const craftRef = useRef<HTMLElement | null>(null);
@@ -54,16 +53,12 @@ export const CraftAndFooter: React.FC<CraftAndFooterProps> = ({
     target: craftRef,
     offset: ['start end', 'end start'],
   });
-  const soapRotateA = useTransform(scrollYProgress, [0, 1], [-10, 10]);
-  const soapRotateB = useTransform(scrollYProgress, [0, 1], [8, -8]);
+  const stackY = useTransform(scrollYProgress, [0, 1], [14, -14]);
+  const stackScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.97, 1.02, 0.99]);
 
-  const lavImg =
-    extractedAssets?.['lavender-swirl']?.unwrappedBodyCutout ||
-    SOAP_PRODUCTS[0].unwrappedImage;
-  const citImg =
-    extractedAssets?.['citrus-peel']?.trimmedTopCutout ||
-    extractedAssets?.['citrus-peel']?.topCutout ||
-    SOAP_PRODUCTS[1].detailImage;
+  const craftStackImg = resolvePublicAsset(
+    'assets/aistudio/ChatGPT_Image_Dec_15__2026__03_55_53_PM_d4ab2569.png',
+  );
 
   return (
     <>
@@ -135,47 +130,26 @@ export const CraftAndFooter: React.FC<CraftAndFooterProps> = ({
               </div>
             </div>
 
-            {/* Asymmetrical Front + Side-Detail Cutout Showcase */}
-            <div className="lg:col-span-6 relative h-[380px] sm:h-[450px] flex items-center justify-center">
+            {/* Stacked Lathered Soap Trio Showcase */}
+            <div className="lg:col-span-6 relative h-[420px] sm:h-[500px] flex items-center justify-center">
               <div className="absolute w-72 h-72 sm:w-88 sm:h-88 rounded-full bg-[#F7F5F0] border border-[#292925]/10" />
 
-              {/* Left / Upper: Front-facing unwrapped Lavender Swirl (~18% larger) */}
               <motion.div
-                style={{ rotate: soapRotateA }}
+                style={{ y: stackY, scale: stackScale }}
                 whileHover={{ scale: 1.03, y: -4 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="relative z-10 w-52 sm:w-64 -translate-x-5 sm:-translate-x-8 -translate-y-7 sm:-translate-y-10 -rotate-4"
+                className="relative z-10 flex items-center justify-center"
               >
                 <div
-                  className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-[78%] h-5 rounded-full bg-[#292925]/16 blur-md"
+                  className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 w-[78%] h-5 rounded-full bg-[#292925]/16 blur-md"
                   aria-hidden="true"
                 />
                 <img
-                  src={lavImg}
-                  alt="oozo Lavender Swirl unwrapped marbled front"
+                  src={craftStackImg}
+                  alt="Stacked oozo Lavender Swirl, Citrus Peel, and Charcoal Mist soaps with lather bubbles"
                   draggable={false}
                   referrerPolicy="no-referrer"
-                  className="relative w-full h-auto object-contain drop-shadow-[0_16px_24px_rgba(41,41,37,0.16)]"
-                />
-              </motion.div>
-
-              {/* Right / Lower: Horizontal Citrus Peel botanical side-detail */}
-              <motion.div
-                style={{ rotate: soapRotateB }}
-                whileHover={{ scale: 1.04, y: -3 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="relative z-20 w-44 sm:w-56 -ml-10 sm:-ml-12 translate-y-12 sm:translate-y-16 rotate-5"
-              >
-                <div
-                  className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 w-[80%] h-4 rounded-full bg-[#292925]/16 blur-md"
-                  aria-hidden="true"
-                />
-                <img
-                  src={citImg}
-                  alt="oozo Citrus Peel calendula and honeycomb detail"
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                  className="relative w-full h-auto object-contain drop-shadow-[0_14px_22px_rgba(41,41,37,0.18)]"
+                  className="relative h-[380px] sm:h-[465px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(41,41,37,0.16)]"
                 />
               </motion.div>
             </div>
