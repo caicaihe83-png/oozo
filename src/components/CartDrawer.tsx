@@ -34,6 +34,19 @@ interface CartDrawerProps {
   onClearCart: () => void;
 }
 
+const BAG_DISH_SUBTITLES: Record<CeramicDishId, string> = {
+  ripple: 'Round textured stoneware',
+  pebble: 'Organic ivory stoneware',
+  dune: 'Rounded rectangular stoneware',
+};
+
+function getBagItemSubtitle(item: CartItem): string {
+  if (item.dishId && BAG_DISH_SUBTITLES[item.dishId]) {
+    return BAG_DISH_SUBTITLES[item.dishId];
+  }
+  return item.subtitle;
+}
+
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
   onClose,
@@ -98,9 +111,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         onClick={resetAndClose}
       />
 
-      <aside className="relative z-10 w-full sm:max-w-md bg-[#F7F5F0] text-[#292925] h-full flex flex-col border-l border-[#292925]/15 shadow-2xl">
+      <aside className="relative z-10 w-full max-w-full sm:max-w-md min-w-0 bg-[#F7F5F0] text-[#292925] h-full flex flex-col border-l border-[#292925]/15 shadow-2xl">
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-5 bg-[#F1EEE7] border-b border-[#292925]/12">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 bg-[#F1EEE7] border-b border-[#292925]/12">
           <div className="flex items-center gap-2.5">
             {step === 'checkout' && (
               <button
@@ -133,7 +146,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Step 1: Bag Contents */}
         {step === 'bag' && (
           <>
-            <div className="px-6 py-3.5 bg-[#EAE8E2]/80 border-b border-[#292925]/10">
+            <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-3.5 bg-[#EAE8E2]/80 border-b border-[#292925]/10">
               <p className="text-xs font-medium text-[#292925]/85">
                 {subtotal >= freeShippingThreshold
                   ? 'Complimentary Royal Mail Tracked UK delivery unlocked.'
@@ -149,7 +162,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4 sm:py-5 space-y-3.5">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <div className="w-20 h-20 rounded-full bg-[#F1EEE7] border border-[#292925]/15 flex items-center justify-center mb-5">
@@ -185,13 +198,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       SOAP_PRODUCTS[0].frontImage;
                   const bgTint = dish ? '#EAE8E2' : prod?.palette.sectionBgHex || '#F1EEE7';
 
+                  const displaySubtitle = getBagItemSubtitle(item);
+
                   return (
                     <div
                       key={item.key}
-                      className="flex gap-4 p-3.5 rounded-2xl bg-[#F1EEE7]/65 border border-[#292925]/12"
+                      className="flex items-start gap-3 sm:gap-4 w-full min-w-0 p-3 sm:p-3.5 rounded-2xl bg-[#F1EEE7]/65 border border-[#292925]/12"
                     >
                       <div
-                        className="w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-[#292925]/10 p-1.5"
+                        className="w-14 h-14 min-[390px]:w-16 min-[390px]:h-16 sm:w-20 sm:h-20 rounded-xl shrink-0 border border-[#292925]/10 p-1.5"
                         style={{ backgroundColor: bgTint }}
                       >
                         <img
@@ -202,23 +217,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         />
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-[family-name:var(--font-serif)] text-lg font-medium text-[#292925] leading-tight">
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2.5 sm:gap-x-3 min-w-0">
+                          <div className="min-w-0">
+                            <h3 className="font-[family-name:var(--font-serif)] text-base sm:text-lg font-medium text-[#292925] leading-tight break-words">
                               {item.title}
                             </h3>
-                            <p className="text-xs text-[#292925]/60 mt-0.5 truncate">
-                              {item.subtitle}
+                            <p className="text-xs text-[#292925]/65 mt-0.5 leading-snug break-words">
+                              {displaySubtitle}
                             </p>
                           </div>
-                          <span className="font-mono text-sm font-medium tabular-nums text-[#292925]">
+                          <span className="font-mono text-sm font-medium tabular-nums text-[#292925] whitespace-nowrap shrink-0 text-right pt-0.5">
                             £{(item.unitPrice * item.quantity).toFixed(2)}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="inline-flex items-center border border-[#292925]/20 rounded-full bg-[#F7F5F0]">
+                        <div className="flex items-center justify-between gap-2 mt-3 min-w-0">
+                          <div className="inline-flex items-center shrink-0 border border-[#292925]/20 rounded-full bg-[#F7F5F0]">
                             <button
                               type="button"
                               onClick={() => {
@@ -252,10 +267,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               soundEngine.playSoftClick();
                               onRemoveItem(item.key);
                             }}
-                            className="p-1.5 rounded-full text-[#292925]/55 hover:text-[#292925] hover:bg-[#292925]/8"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs text-[#292925]/65 hover:text-[#292925] hover:bg-[#292925]/8 transition-colors whitespace-nowrap shrink-0"
                             aria-label={`Remove ${item.title}`}
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>Remove</span>
                           </button>
                         </div>
                       </div>
@@ -266,7 +282,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             {items.length > 0 && (
-              <div className="px-6 py-5 border-t border-[#292925]/12 bg-[#F7F5F0] space-y-3">
+              <div className="shrink-0 px-4 sm:px-6 py-4 sm:py-5 border-t border-[#292925]/12 bg-[#F7F5F0] space-y-2.5 sm:space-y-3">
                 <div className="flex justify-between text-sm text-[#292925]/70">
                   <span>Subtotal</span>
                   <span className="font-mono font-medium tabular-nums text-[#292925]">
@@ -314,8 +330,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Step 2: Checkout Form (Preserved functional checkout & payment options) */}
         {step === 'checkout' && (
-          <form onSubmit={handlePlaceOrder} className="flex-1 flex flex-col">
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          <form onSubmit={handlePlaceOrder} className="flex-1 min-h-0 flex flex-col">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-5 space-y-4">
               <div>
                 <label
                   htmlFor="oozo-name"
@@ -419,7 +435,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
 
-            <div className="px-6 py-5 border-t border-[#292925]/12 bg-[#F7F5F0] space-y-3">
+            <div className="shrink-0 px-4 sm:px-6 py-4 sm:py-5 border-t border-[#292925]/12 bg-[#F7F5F0] space-y-3">
               <div className="flex justify-between text-base font-medium">
                 <span>Order Total ({totalCount} items)</span>
                 <span className="font-mono tabular-nums text-[#292925]">

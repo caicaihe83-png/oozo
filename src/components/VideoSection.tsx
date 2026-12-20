@@ -125,7 +125,7 @@ export const VideoSection: React.FC<VideoSectionProps> = ({
         {/* 16:9 Softly Framed Apothecary Studio Reel Frame */}
         <div
           ref={containerRef}
-          className="relative aspect-video w-full rounded-3xl overflow-hidden border border-[#292925]/15 bg-[#F1EEE7] shadow-[0_16px_44px_rgba(41,41,37,0.08)]"
+          className="group relative aspect-video w-full rounded-3xl overflow-hidden border border-[#292925]/15 bg-[#F1EEE7] shadow-[0_16px_44px_rgba(41,41,37,0.08)]"
         >
           {hasVideo ? (
             <video
@@ -214,9 +214,9 @@ export const VideoSection: React.FC<VideoSectionProps> = ({
             </div>
           )}
 
-          {/* Video Control Bar (active when MP4 source is supplied) */}
+          {/* Video Control Bar (revealed on hover/focus) */}
           {hasVideo && (
-            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#292925]/90 text-[#F7F5F0]">
+            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#292925]/90 text-[#F7F5F0] opacity-0 pointer-events-none translate-y-2 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
