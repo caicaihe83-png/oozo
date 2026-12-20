@@ -28,6 +28,8 @@ interface SoapStudio3DProps {
   onSelectProduct: (id: SoapId) => void;
   selectedVariant: SoapVariantId;
   onSelectVariant: (variantId: SoapVariantId) => void;
+  quantity: number;
+  onChangeQuantity: React.Dispatch<React.SetStateAction<number>>;
   onAddToBag: (
     product: SoapProduct,
     variantId: SoapVariantId,
@@ -36,6 +38,8 @@ interface SoapStudio3DProps {
   ) => void;
   onPairWithDish: (soapId: SoapId, variantId: SoapVariantId) => void;
   extractedAssets: ExtractedAssetMap | null;
+  sectionRef?: React.RefObject<HTMLElement | null>;
+  addToBagButtonRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 const STUDIO_THEMES: Record<
@@ -105,16 +109,19 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
   onSelectProduct,
   selectedVariant,
   onSelectVariant,
+  quantity,
+  onChangeQuantity,
   onAddToBag,
   onPairWithDish,
   extractedAssets,
+  sectionRef,
+  addToBagButtonRef,
 }) => {
   const currentProduct =
     SOAP_PRODUCTS.find((p) => p.id === activeProductId) ?? SOAP_PRODUCTS[0];
   const theme = STUDIO_THEMES[activeProductId];
 
   const [bandSlide, setBandSlide] = useState(selectedVariant === 'naked' ? 1 : 0);
-  const [quantity, setQuantity] = useState(1);
   const [sceneReady, setSceneReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -461,6 +468,7 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
   return (
     <section
       id="studio-3d"
+      ref={sectionRef}
       className="relative transition-colors duration-700 py-16 sm:py-24 border-t border-[#292925]/10 overflow-hidden"
       style={{ backgroundColor: theme.sectionBg }}
     >
@@ -709,7 +717,7 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
                     type="button"
                     onClick={() => {
                       soundEngine.playSoftClick();
-                      setQuantity((q) => Math.max(1, q - 1));
+                      onChangeQuantity((q) => Math.max(1, q - 1));
                     }}
                     className="p-2.5 text-[#292925] hover:opacity-70"
                     aria-label="Decrease quantity"
@@ -723,7 +731,7 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
                     type="button"
                     onClick={() => {
                       soundEngine.playSoftClick();
-                      setQuantity((q) => Math.min(12, q + 1));
+                      onChangeQuantity((q) => Math.min(12, q + 1));
                     }}
                     className="p-2.5 text-[#292925] hover:opacity-70"
                     aria-label="Increase quantity"
@@ -733,6 +741,7 @@ export const SoapStudio3D: React.FC<SoapStudio3DProps> = ({
                 </div>
 
                 <motion.button
+                  ref={addToBagButtonRef}
                   type="button"
                   onClick={(e) => {
                     soundEngine.playBubblePop(1);

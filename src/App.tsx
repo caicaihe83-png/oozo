@@ -35,15 +35,24 @@ const DISH_STORAGE_KEY = 'oozo_dishes_v1';
 export default function App() {
   const [activeStudioId, setActiveStudioId] = useState<SoapId>('lavender-swirl');
   const [studioVariant, setStudioVariant] = useState<SoapVariantId>('wrapped');
+  const [studioQuantity, setStudioQuantity] = useState(1);
   const [trayVariant, setTrayVariant] = useState<SoapVariantId>('wrapped');
   const [detailProductId, setDetailProductId] = useState<SoapId | null>(null);
   const [extractedAssets, setExtractedAssets] = useState<ExtractedAssetMap | null>(null);
   const [trayAssets, setTrayAssets] = useState<ExtractedTrayMap | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [soundMuted, setSoundMuted] = useState(false);
   const [bubblesOn, setBubblesOn] = useState(true);
   const [poppedCount, setPoppedCount] = useState(0);
+
+  // Context-aware visibility for mobile sticky Studio 3D Add to Bag bar (hidden by default)
+  const studioSectionRef = useRef<HTMLElement | null>(null);
+  const studioAddToBagRef = useRef<HTMLButtonElement | null>(null);
+  const [isStudioInView, setIsStudioInView] = useState(false);
+  const [isStudioCtaVisible, setIsStudioCtaVisible] = useState(true);
+  const [isStudioCtaBelowViewport, setIsStudioCtaBelowViewport] = useState(false);
 
   // Global drag-to-bag state
   const bagTargetRef = useRef<HTMLButtonElement | null>(null);
@@ -157,6 +166,55 @@ export default function App() {
     });
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const sectionEl = studioSectionRef.current;
+    const ctaEl = studioAddToBagRef.current;
+    if (!sectionEl || !ctaEl) return;
+
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsStudioInView(entry.isIntersecting);
+
+        // Keep button position state fresh when crossing section boundaries
+        const rect = ctaEl.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        setIsStudioCtaVisible(rect.top < vh - 12 && rect.bottom > 64);
+        setIsStudioCtaBelowViewport(rect.top >= vh - 12);
+      },
+      {
+        rootMargin: '-64px 0px -30% 0px',
+        threshold: 0,
+      },
+    );
+
+    const ctaObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsStudioCtaVisible(entry.isIntersecting);
+        if (!entry.isIntersecting) {
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          setIsStudioCtaBelowViewport(entry.boundingClientRect.top >= vh - 24);
+        }
+      },
+      {
+        rootMargin: '-64px 0px -12px 0px',
+        threshold: 0,
+      },
+    );
+
+    sectionObserver.observe(sectionEl);
+    ctaObserver.observe(ctaEl);
+
+    return () => {
+      sectionObserver.disconnect();
+      ctaObserver.disconnect();
     };
   }, []);
 
@@ -456,6 +514,17 @@ export default function App() {
   const bagCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const activeStudioProduct =
     SOAP_PRODUCTS.find((p) => p.id === activeStudioId) ?? SOAP_PRODUCTS[0];
+  const activeStudioVariant =
+    SOAP_VARIANTS.find((v) => v.id === studioVariant) ?? SOAP_VARIANTS[0];
+  const activeStudioUnitPrice = activeStudioProduct.price + activeStudioVariant.priceDelta;
+  const activeStudioLineTotal = activeStudioUnitPrice * studioQuantity;
+  const showMobileStickyBar =
+    isStudioInView &&
+    !isStudioCtaVisible &&
+    isStudioCtaBelowViewport &&
+    !cartOpen &&
+    !mobileMenuOpen &&
+    detailProductId === null;
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] text-[#292925] relative">
@@ -470,6 +539,7 @@ export default function App() {
         bagBounceKey={bagBounceKey}
         onOpenBag={() => setCartOpen(true)}
         bagTargetRef={bagTargetRef}
+        onMobileMenuChange={setMobileMenuOpen}
       />
 
       <main>
@@ -497,9 +567,13 @@ export default function App() {
           onSelectProduct={setActiveStudioId}
           selectedVariant={studioVariant}
           onSelectVariant={setStudioVariant}
+          quantity={studioQuantity}
+          onChangeQuantity={setStudioQuantity}
           onAddToBag={(prod, varId, qty, e) => addSingleToBag(prod, varId, e, qty)}
           onPairWithDish={handlePairWithDish}
           extractedAssets={extractedAssets}
+          sectionRef={studioSectionRef}
+          addToBagButtonRef={studioAddToBagRef}
         />
 
         {/* 3. Editorial Product Exhibition ("Meet the bars.") */}
@@ -541,21 +615,43 @@ export default function App() {
         />
       </main>
 
-      {/* Mobile Compact Sticky Quick-Add Bar */}
-      <div className="md:hidden fixed bottom-3 left-3 right-3 z-30">
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[#292925] text-[#F7F5F0] border border-[#F7F5F0]/15 shadow-lg">
-          <div className="min-w-0">
-            <p className="font-[family-name:var(--font-serif)] text-sm font-medium truncate">
-              {activeStudioProduct.name} · £{activeStudioProduct.price}
+      {/* Context-Aware Mobile Studio 3D Sticky Quick-Add Bar */}
+      <div
+        className={`md:hidden fixed left-4 right-4 z-30 transition-all duration-250 ease-out motion-reduce:transition-none ${
+          showMobileStickyBar
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+        style={{ bottom: 'max(12px, env(safe-area-inset-bottom, 0px))' }}
+        aria-hidden={!showMobileStickyBar}
+      >
+        <div
+          className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-[16px] shadow-[0_10px_28px_rgba(41,41,37,0.12)]"
+          style={{
+            backgroundColor: 'rgba(247, 245, 240, 0.94)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            border: '1px solid rgba(41, 41, 37, 0.12)',
+          }}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-[family-name:var(--font-serif)] text-[16px] font-medium leading-tight text-[#292925] truncate">
+              {activeStudioProduct.name}
+            </p>
+            <p className="text-[11px] leading-tight text-[#292925]/65 mt-0.5 tabular-nums truncate">
+              {activeStudioVariant.label}
+              {studioQuantity > 1 ? ` · Qty ${studioQuantity}` : ''} · £{activeStudioLineTotal}
             </p>
           </div>
           <button
             type="button"
+            tabIndex={showMobileStickyBar ? 0 : -1}
+            disabled={!showMobileStickyBar}
             onClick={(e) => {
               soundEngine.playBubblePop(1);
-              addSingleToBag(activeStudioProduct, 'wrapped', e);
+              addSingleToBag(activeStudioProduct, studioVariant, e, studioQuantity);
             }}
-            className="px-4 py-1.5 rounded-full bg-[#F7F5F0] text-[#292925] text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 py-2 rounded-full bg-[#292925] text-[#F7F5F0] text-[11px] font-medium uppercase tracking-[0.12em] hover:bg-[#484F3D] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 disabled:pointer-events-none"
           >
             Add to Bag
           </button>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { OozoWordmark } from './OozoWordmark';
@@ -11,6 +11,7 @@ interface NavbarProps {
   bagBounceKey: number;
   onOpenBag: () => void;
   bagTargetRef: React.RefObject<HTMLButtonElement | null>;
+  onMobileMenuChange?: (open: boolean) => void;
 }
 
 const NAV_LINKS = [
@@ -27,8 +28,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   bagBounceKey,
   onOpenBag,
   bagTargetRef,
+  onMobileMenuChange,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    onMobileMenuChange?.(mobileOpen);
+  }, [mobileOpen, onMobileMenuChange]);
 
   return (
     <header className="sticky top-0 z-40 bg-[#F7F5F0]/95 backdrop-blur-sm border-b border-[#292925]/10">
